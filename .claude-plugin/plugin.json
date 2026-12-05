@@ -1,0 +1,21 @@
+{
+  "name": "session-limit-warnings",
+  "displayName": "Session Limit Warnings",
+  "version": "1.0.0",
+  "description": "Warns Claude once, inside the session, when context nears auto-compaction or a 5-hour or weekly plan limit reaches 85%.",
+  "author": {
+    "name": "Lucas"
+  },
+  "license": "MIT",
+  "keywords": [
+    "context",
+    "compaction",
+    "usage",
+    "rate-limits",
+    "status-line",
+    "hooks"
+  ],
+  "network": {
+    "hosts": []
+  }
+}

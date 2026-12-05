@@ -1,0 +1,8 @@
+{
+  "usageWarnPct": 85,
+  "contextWarnPct": 85,
+  "compactAtTokens": null,
+  "compactAtTokensFallback": 500000,
+  "showStatusSegment": true,
+  "existingStatusLine": null
+}
