@@ -20,10 +20,11 @@ The compaction point is read, in this order, from: `compactAtTokens` in config.j
 
 ## Install
 
-1. Install the plugin:
+1. Add this repo as a plugin marketplace, then install the plugin from it:
 
    ```
-   /plugin install session-limit-warnings --marketplace lmoma/Session_Limit_Warnings
+   /plugin marketplace add lmoma/Session_Limit_Warnings
+   /plugin install session-limit-warnings@session-limit-warnings
    ```
 
 2. Start a new session, so the session-start hook writes `~/.claude/limit-warnings/statusline.js`.

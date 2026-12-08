@@ -1,0 +1,21 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "session-limit-warnings",
+  "description": "Session Limit Warnings: one in-session warning near auto-compaction or a plan limit.",
+  "owner": {
+    "name": "Lucas"
+  },
+  "plugins": [
+    {
+      "name": "session-limit-warnings",
+      "description": "Warns Claude once, inside the session, when context nears auto-compaction or a 5-hour or weekly plan limit reaches 85%.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Lucas"
+      },
+      "source": "./",
+      "category": "productivity",
+      "homepage": "https://github.com/lmoma/Session_Limit_Warnings"
+    }
+  ]
+}
