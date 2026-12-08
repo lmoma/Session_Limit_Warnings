@@ -17,8 +17,15 @@ function readJson(file, fallback) {
 function writeJsonAtomic(file, obj) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = file + '.' + process.pid + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(obj));
-  fs.renameSync(tmp, file);
+  const text = JSON.stringify(obj);
+  fs.writeFileSync(tmp, text);
+  // On Windows a rename can fail while another hook holds the file: try twice, then write in place and
+  // remove the temporary file, so none is left behind.
+  for (let i = 0; i < 2; i++) {
+    try { fs.renameSync(tmp, file); return; } catch { /* held: try again */ }
+  }
+  try { fs.unlinkSync(tmp); } catch { /* gone already */ }
+  try { fs.writeFileSync(file, text); } catch { /* skip this update */ }
 }
 
 function loadConfig() {
@@ -42,6 +49,7 @@ function safeId(id) {
 
 function sessionFile(sessionId) { return path.join(STATE_DIR, 'session-' + safeId(sessionId) + '.json'); }
 const RATE_FILE = path.join(STATE_DIR, 'rate-limits.json');
+const OBSERVED_FILE = path.join(STATE_DIR, 'compact-observed.json');
 
 function readStdin() {
   try { return fs.readFileSync(0, 'utf8'); } catch { return ''; }
@@ -96,6 +104,11 @@ function compactionPoint(cfg, modelId, windowSize) {
     const p = parseTokens(settings.autoCompactWindow);
     if (p) { point = p; source = 'autoCompactWindow'; }
   }
+  if (!point) {                      // learned: where Claude Code last auto-compacted for this model
+    const obs = readJson(OBSERVED_FILE, {});
+    const o = obs.byModel && obs.byModel[baseModel(modelId)];
+    if (o && o.tokens > 0) { point = o.tokens; source = 'observed'; }
+  }
   if (!point) { point = parseTokens(cfg.compactAtTokensFallback) || 500000; source = 'fallback'; }
 
   if (windowSize && point > windowSize) point = windowSize;
@@ -132,6 +145,6 @@ function fmtDuration(sec) {
 }
 
 module.exports = {
-  PLUGIN_ROOT, DATA_DIR, STATE_DIR, RATE_FILE, readJson, writeJsonAtomic, loadConfig, sessionFile, readStdin,
+  PLUGIN_ROOT, DATA_DIR, STATE_DIR, RATE_FILE, OBSERVED_FILE, baseModel, readJson, writeJsonAtomic, loadConfig, sessionFile, readStdin,
   parseTokens, compactionPoint, fmtK, fmtClock, fmtDuration,
 };

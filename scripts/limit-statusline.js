@@ -47,7 +47,8 @@ if (Math.random() < 0.02) {
     const fs = require('fs'), path = require('path');
     for (const f of fs.readdirSync(c.STATE_DIR)) {
       const full = path.join(c.STATE_DIR, f);
-      if (f.startsWith('session-') && Date.now() - fs.statSync(full).mtimeMs > 7 * 86400e3) fs.unlinkSync(full);
+      const age = Date.now() - fs.statSync(full).mtimeMs;
+      if ((f.startsWith('session-') && age > 7 * 86400e3) || (f.endsWith('.tmp') && age > 3600e3)) fs.unlinkSync(full);
     }
   } catch { /* ignore */ }
 }
@@ -70,7 +71,8 @@ if (rl && typeof rl === 'object') {
 const parts = [];
 if (tokens !== null) {
   const pct = Math.round(100 * tokens / cp.point);
-  parts.push('ctx ' + c.fmtK(tokens) + '/' + c.fmtK(cp.point) + ' (' + pct + '%)');
+  // "~" marks a guessed compaction point (the fallback, before one has been observed)
+  parts.push('ctx ' + c.fmtK(tokens) + '/' + (cp.source === 'fallback' ? '~' : '') + c.fmtK(cp.point) + ' (' + pct + '%)');
 }
 if (rl && rl.five_hour && typeof rl.five_hour.used_percentage === 'number') parts.push('5h ' + Math.round(rl.five_hour.used_percentage) + '%');
 if (rl && rl.seven_day && typeof rl.seven_day.used_percentage === 'number') parts.push('wk ' + Math.round(rl.seven_day.used_percentage) + '%');

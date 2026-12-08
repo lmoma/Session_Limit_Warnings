@@ -16,7 +16,9 @@ Claude Code hands usage and context figures only to the status line, not to hook
 
 A third script, `scripts/setup-launcher.js`, runs at session start. Plugins can't set the status line, and the plugin's own folder changes with each update, so it writes two small launcher files into a fixed folder, `~/.claude/limit-warnings/`: `statusline.js` (for your status line setting) and `check.js` (for other scripts, below). Each launcher only loads the current version of the plugin's script. It never overwrites a file it didn't write.
 
-The compaction point is read, in this order, from: `compactAtTokens` in config.json, the `CLAUDE_CODE_AUTO_COMPACT_WINDOW` env var (shell or settings `env` block), `/autocompact` (saved under `modelSettings`), `autoCompactWindow` in user settings, then the fallback of 500000. `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` is applied on top if set. The status line shows the number it is using (`ctx used/point`), so you can check it.
+The compaction point is read, in this order, from: `compactAtTokens` in config.json, the `CLAUDE_CODE_AUTO_COMPACT_WINDOW` env var (shell or settings `env` block), `/autocompact` (saved under `modelSettings`), `autoCompactWindow` in user settings, then the point observed at the last automatic compaction, then the fallback of 500000. `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` is applied on top if set. The status line shows the number it is using (`ctx used/point`), so you can check it.
+
+With `/autocompact` on `auto`, Claude Code does not say where it will compact, so the plugin learns it: a PreCompact hook (`scripts/limit-precompact.js`) records the session's tokens just before each automatic compaction, and that figure is used from then on (re-learned each time; manual `/compact` is ignored). Until the first one, the status line marks the guess with `~` (`ctx 120k/~500k`). If you know the number, set `compactAtTokens` in `~/.claude/limit-warnings/config.json`.
 
 ## Install
 
